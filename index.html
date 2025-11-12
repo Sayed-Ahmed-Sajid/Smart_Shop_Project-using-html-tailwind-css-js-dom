@@ -1,0 +1,425 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SmartShop — Online Product Store</title>
+  <meta name="description" content="SmartShop - Demo e-commerce using HTML, Tailwind CSS, JS DOM and FakeStore API" />
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 text-gray-800 antialiased">
+  <!-- NAVBAR -->
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur-sm border-b">
+    <div class="max-w-6xl mx-auto px-4 lg:px-8">
+      <nav class="flex items-center justify-between h-16">
+        <div class="flex items-center gap-4">
+          <a href="#home" class="text-2xl font-semibold">SmartShop</a>
+        </div>
+        <div class="hidden md:flex items-center gap-6">
+          <a class="nav-link" href="#home">Home</a>
+          <a class="nav-link" href="#products">Products</a>
+          <a class="nav-link" href="#reviews">Reviews</a>
+          <a class="nav-link" href="#contact">Contact</a>
+        </div>
+        <div class="flex items-center gap-3">
+          <div class="hidden md:flex items-center gap-2 text-sm">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-yellow-500" viewBox="0 0 20 20" fill="currentColor"><path d="M10 2a1 1 0 01.894.553l1.618 3.276 3.62.527a1 1 0 01.553 1.708l-2.62 2.555.618 3.597a1 1 0 01-1.451 1.054L10 14.347l-3.832 2.923a1 1 0 01-1.451-1.054l.618-3.597L2.715 7.064a1 1 0 01.553-1.708l3.62-.527L8.907 2.553A1 1 0 0110 2z"/></svg>
+            <span>Balance: <strong id="balanceDisplay">1000</strong> BDT</span>
+            <button id="addMoneyBtn" class="ml-2 bg-blue-600 text-white px-2 py-1 rounded text-xs">+ Add</button>
+          </div>
+          <button id="cartToggle" class="relative" aria-label="Open cart">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2 7h13l-2-7M9 21a1 1 0 100-2 1 1 0 000 2zm8 0a1 1 0 100-2 1 1 0 000 2z"/></svg>
+            <span id="cartCount" class="absolute -top-2 -right-2 bg-red-600 text-white text-xs px-1 rounded">0</span>
+          </button>
+          <button id="mobileMenuBtn" class="md:hidden" aria-label="Open menu">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+          </button>
+        </div>
+      </nav>
+    </div>
+    <!-- Mobile menu -->
+    <div id="mobileMenu" class="md:hidden hidden bg-white border-t">
+      <div class="flex flex-col p-4 gap-2">
+        <a class="nav-link" href="#home">Home</a>
+        <a class="nav-link" href="#products">Products</a>
+        <a class="nav-link" href="#reviews">Reviews</a>
+        <a class="nav-link" href="#contact">Contact</a>
+        <div class="flex items-center gap-2 mt-2">
+          <div>Balance: <span id="balanceDisplayMobile">1000</span> BDT</div>
+          <button id="addMoneyBtnMobile" class="ml-auto bg-blue-600 text-white px-2 py-1 rounded">+ Add</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 lg:px-8 py-6">
+    <!-- HOME SECTION -->
+    <section id="home" class="h-[80vh] bg-cover bg-center flex flex-col justify-center items-center text-white text-center relative" style="background-image: url('https://images.unsplash.com/photo-1523275335684-37898b6baf30?q=80&w=1400&auto=format&fit=crop');">
+      <div class="bg-black/50 absolute inset-0"></div>
+      <div class="relative z-10 px-4">
+        <h1 class="text-4xl md:text-6xl font-bold mb-4">Welcome to <span class="text-blue-400">SmartShop</span></h1>
+        <p class="text-lg md:text-2xl mb-6">Shop smarter. Save bigger. Everyday.</p>
+        <a href="#products" class="bg-blue-600 px-6 py-3 rounded-xl hover:bg-blue-700 transition inline-block">Start Shopping 🛒</a>
+      </div>
+    </section>
+
+    <!-- PRODUCTS & SIDEBAR -->
+    <section id="products" class="grid grid-cols-1 lg:grid-cols-4 gap-6 mt-10">
+      <div class="lg:col-span-3">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-xl font-semibold">Products</h2>
+          <div class="flex items-center gap-2">
+            <input id="searchInput" class="border rounded px-3 py-1" placeholder="Search products..." aria-label="Search products" />
+            <select id="sortSelect" class="border rounded px-3 py-1" aria-label="Sort products">
+              <option value="">Sort</option>
+              <option value="low">Price: Low to High</option>
+              <option value="high">Price: High to Low</option>
+            </select>
+          </div>
+        </div>
+        <div id="productsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4" aria-live="polite"></div>
+      </div>
+
+      <!-- CART & SUMMARY -->
+      <aside class="bg-white p-4 rounded-lg shadow sticky top-20">
+        <h3 class="font-semibold mb-2">Shopping Cart</h3>
+        <div id="cartList" class="space-y-2 max-h-64 overflow-auto mb-3">
+          <div class="text-sm text-gray-500">Cart is empty</div>
+        </div>
+        <div class="text-sm space-y-1 mb-3">
+          <div>Subtotal: <span id="subtotal">0</span> BDT</div>
+          <div>Delivery charge: <span id="delivery">50</span> BDT</div>
+          <div>Shipping: <span id="shipping">30</span> BDT</div>
+          <div>Discount: <span id="discount">0</span> BDT</div>
+          <div class="font-semibold">Total: <span id="total">0</span> BDT</div>
+        </div>
+        <div class="mb-3">
+          <input id="couponInput" class="border rounded px-2 py-1 w-full" placeholder="Enter coupon (SMART10)" aria-label="Coupon code" />
+          <button id="applyCoupon" class="mt-2 w-full bg-green-600 text-white px-3 py-1 rounded">Apply Coupon</button>
+        </div>
+        <button id="checkoutBtn" class="w-full bg-blue-600 text-white px-3 py-2 rounded">Checkout</button>
+        <div id="cartWarning" class="text-sm text-red-600 mt-2 hidden"></div>
+      </aside>
+    </section>
+
+    <!-- REVIEWS SECTION -->
+    <section id="reviews" class="mt-12">
+      <h2 class="text-xl font-semibold mb-4">Customer Reviews</h2>
+      <div class="relative bg-white p-4 rounded-lg">
+        <div id="reviewSlides" class="min-h-24" aria-live="polite"></div>
+        <div class="flex justify-between mt-4">
+          <button id="prevReview" class="px-3 py-1 border rounded">Prev</button>
+          <button id="nextReview" class="px-3 py-1 border rounded">Next</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTACT SECTION -->
+    <section id="contact" class="mt-12">
+      <h2 class="text-xl font-semibold mb-3">Contact Us</h2>
+      <form id="contactForm" class="bg-white p-4 rounded-lg grid grid-cols-1 gap-3 max-w-md">
+        <input id="cname" class="border rounded px-3 py-2" placeholder="Your name" required />
+        <input id="cemail" class="border rounded px-3 py-2" placeholder="Email" type="email" required />
+        <textarea id="cmessage" class="border rounded px-3 py-2" placeholder="Message" rows="4" required></textarea>
+        <button class="bg-blue-600 text-white px-3 py-2 rounded">Send</button>
+        <div id="contactMsg" class="text-sm text-green-600 hidden">Thank you for contacting us!</div>
+      </form>
+    </section>
+
+    <footer class="mt-12 text-sm text-gray-600">
+      <div class="flex items-center justify-between">
+        <div>© SmartShop 2025</div>
+        <div class="flex items-center gap-3">
+          <a href="#home" id="backToTop" class="px-2 py-1 border rounded">Back to Top</a>
+          <div class="flex gap-2">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor"><path d="M22 12c0-5.523-4.477-10-10-10S2 6.477 2 12c0 4.99 3.657 9.128 8.438 9.878v-6.987H7.898v-2.89h2.54V9.845c0-2.507 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.242 0-1.63.772-1.63 1.562v1.875h2.773l-.443 2.89h-2.33v6.987C18.343 21.128 22 16.99 22 12z"/></svg>
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 1.366.062 2.633.35 3.608 1.325.975.975 1.263 2.242 1.325 3.608.058 1.266.07 1.646.07 4.85s-.012 3.584-.07 4.85c-.062 1.366-.35 2.633-1.325 3.608-.975.975-2.242 1.263-3.608 1.325-1.266.058-1.646.07-4.85.07s-3.584-.012-4.85-.07c-1.366-.062-2.633-.35-3.608-1.325C2.513 20.2 2.225 18.933 2.163 17.567 2.105 …
+          </svg>
+          </div>
+        </div>
+      </div>
+    </footer>
+  </main>
+
+  <!-- CART DRAWER (mobile) -->
+  <div id="cartDrawer" class="fixed right-4 bottom-4 bg-white p-3 rounded-lg shadow hidden w-80 max-w-full">
+    <h4 class="font-semibold">Cart</h4>
+    <div id="cartDrawerList" class="max-h-48 overflow-auto"></div>
+    <div class="mt-2">Total: <span id="drawerTotal">0</span> BDT</div>
+  </div>
+
+  <script>
+  // STATE
+  const state = {
+    products: [],
+    cart: {},
+    balance: Number(localStorage.getItem('smartshop_balance') || 1000),
+    coupon: null,
+    reviews: []
+  };
+  const qs = s => document.querySelector(s);
+
+  // NAVBAR active link
+  function setActiveNav(){
+    const links = document.querySelectorAll('.nav-link');
+    links.forEach(a=> a.classList.remove('text-blue-600'));
+    const hash = location.hash || '#home';
+    const active = Array.from(links).find(a=> a.getAttribute('href') === hash);
+    if(active) active.classList.add('text-blue-600');
+  }
+  window.addEventListener('hashchange', setActiveNav);
+  setActiveNav();
+
+  // HERO / banner included in home section (static background).
+
+  // PRODUCTS fetch
+  async function loadProducts(){
+    try{
+      const res = await fetch('https://fakestoreapi.com/products');
+      if(!res.ok) throw new Error('API error');
+      const data = await res.json();
+      state.products = data;
+      renderProducts(data);
+    } catch(e){
+      console.error(e);
+      state.products = [];
+      qs('#productsGrid').innerHTML = '<div class="text-red-600">Failed to load products. Try again later.</div>';
+    }
+  }
+  function escapeHtml(s){ return s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;'); }
+  function shorten(s,n=50){ return s.length>n? s.slice(0,n-1)+'…': s; }
+  function round(n){ return Math.round(n*100)/100; }
+  function formatPrice(n){ return round(n); }
+
+  function createProductCard(p){
+    const card = document.createElement('article');
+    card.className = 'bg-white p-4 rounded shadow flex flex-col h-full';
+    card.innerHTML = `
+      <img src="${p.image}" alt="${escapeHtml(p.title)}" class="h-40 object-contain mb-3" loading="lazy" />
+      <h4 class="font-medium text-sm mb-1">${escapeHtml(shorten(p.title,80))}</h4>
+      <div class="text-sm mb-2">Price: <span class="font-semibold">${formatPrice(p.price)}</span> BDT</div>
+      <div class="text-xs text-yellow-600 mb-2">⭐ ${p.rating?.rate || 0} (${p.rating?.count || 0})</div>
+      <div class="mt-auto flex gap-2">
+        <button class="addBtn flex-1 bg-blue-600 text-white px-2 py-1 rounded">Add to Cart</button>
+        <button class="viewBtn flex-1 border px-2 py-1 rounded">Details</button>
+      </div>
+    `;
+    card.querySelector('.addBtn').addEventListener('click', ()=> addToCart(p));
+    card.querySelector('.viewBtn').addEventListener('click', ()=> showDetails(p));
+    return card;
+  }
+
+  function renderProducts(list){
+    const grid = qs('#productsGrid');
+    grid.innerHTML = '';
+    if(!list.length){
+      grid.innerHTML = '<div class="text-gray-500">No products found</div>';
+      return;
+    }
+    const frag = document.createDocumentFragment();
+    list.forEach(p=> frag.appendChild(createProductCard(p)));
+    grid.appendChild(frag);
+  }
+
+  // CART functions
+  function saveCart(){ localStorage.setItem('smartshop_cart', JSON.stringify(state.cart)); }
+  function loadCart(){ const c = localStorage.getItem('smartshop_cart'); if(c) state.cart = JSON.parse(c); }
+  function calcSubtotal(){
+    let sum = 0;
+    Object.values(state.cart).forEach(it=> sum += it.product.price * it.qty);
+    return round(sum);
+  }
+  function renderCart(){
+    const cartList = qs('#cartList'), drawerList = qs('#cartDrawerList'), cartCount = qs('#cartCount');
+    cartList.innerHTML = ''; drawerList.innerHTML = '';
+    const items = Object.values(state.cart);
+    if(!items.length){
+      cartList.innerHTML = '<div class="text-sm text-gray-500">Cart is empty</div>';
+      cartCount.textContent='0'; qs('#drawerTotal').textContent='0';
+    } else {
+      let totalQty = 0;
+      items.forEach(it=>{
+        totalQty += it.qty;
+        const row = document.createElement('div'); row.className='flex items-center gap-3 mb-2';
+        row.innerHTML = `
+          <img src="${it.product.image}" class="w-12 h-12 object-contain" loading="lazy" alt="${escapeHtml(it.product.title)}" />
+          <div class="flex-1 text-sm">${escapeHtml(shorten(it.product.title,40))} <div class="text-xs text-gray-500">${it.qty} × ${formatPrice(it.product.price)}</div></div>
+          <div class="flex flex-col gap-1">
+            <button class="inc text-xs px-2 py-1 border rounded">+</button>
+            <button class="dec text-xs px-2 py-1 border rounded">-</button>
+          </div>
+        `;
+        row.querySelector('.inc').addEventListener('click', ()=> addToCart(it.product));
+        row.querySelector('.dec').addEventListener('click', ()=> removeFromCart(it.product.id));
+        cartList.appendChild(row);
+
+        const dline = document.createElement('div'); dline.className='text-sm';
+        dline.textContent = `${shorten(it.product.title,30)} × ${it.qty} — ${formatPrice(round(it.product.price * it.qty))} BDT`;
+        drawerList.appendChild(dline);
+      });
+      cartCount.textContent = totalQty;
+      qs('#drawerTotal').textContent = calcSubtotal();
+    }
+    const subtotal = calcSubtotal();
+    qs('#subtotal').textContent = subtotal;
+    const delivery = Number(qs('#delivery').textContent);
+    const shipping = Number(qs('#shipping').textContent);
+    const discount = Number(qs('#discount').textContent);
+    const total = round(subtotal + delivery + shipping - discount);
+    qs('#total').textContent = total;
+  }
+
+  // ADD & Remove
+  function addToCart(product){
+    const id = product.id;
+    if(!state.cart[id]) state.cart[id] = {product, qty:0};
+    state.cart[id].qty += 1;
+    saveCart(); renderCart(); checkBalanceWarning();
+  }
+  function removeFromCart(id){
+    if(!state.cart[id]) return;
+    state.cart[id].qty -=1;
+    if(state.cart[id].qty <=0) delete state.cart[id];
+    saveCart(); renderCart(); checkBalanceWarning();
+  }
+
+  // COUPON
+  qs('#applyCoupon').addEventListener('click', ()=>{
+    const code = qs('#couponInput').value.trim().toUpperCase();
+    if(code === 'SMART10'){
+      const disc = round(calcSubtotal() * 0.10);
+      qs('#discount').textContent = disc;
+      state.coupon = 'SMART10';
+      alert('Coupon applied: 10% off');
+    } else {
+      qs('#discount').textContent = '0';
+      state.coupon = null;
+      alert('Invalid coupon');
+    }
+    renderCart(); checkBalanceWarning();
+  });
+
+  // BALANCE & Add Money
+  function saveBalance(){ localStorage.setItem('smartshop_balance', state.balance); qs('#balanceDisplay').textContent = state.balance; qs('#balanceDisplayMobile').textContent = state.balance;}
+  function addMoney(amount){ state.balance += amount; saveBalance(); checkBalanceWarning();}
+  qs('#addMoneyBtn').addEventListener('click', ()=> addMoney(1000));
+  qs('#addMoneyBtnMobile').addEventListener('click', ()=> addMoney(1000));
+  saveBalance();
+
+  function checkBalanceWarning(){
+    const total = Number(qs('#total').textContent) || 0;
+    const warn = qs('#cartWarning');
+    if(total > state.balance){
+      warn.textContent = 'Warning: total exceeds your balance. Add money or remove items.';
+      warn.classList.remove('hidden');
+    } else {
+      warn.classList.add('hidden');
+    }
+  }
+
+  // CHECKOUT
+  qs('#checkoutBtn').addEventListener('click', ()=>{
+    const total = Number(qs('#total').textContent) || 0;
+    if(total ===0) return alert('Cart is empty');
+    if(total > state.balance) return alert('Insufficient balance');
+    state.balance -= total;
+    state.cart = {};
+    saveBalance(); saveCart(); renderCart();
+    alert('Checkout successful!');
+  });
+
+  // SEARCH & SORT
+  let searchTimer;
+  qs('#searchInput').addEventListener('input',(e)=>{
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(()=>{
+      const q = e.target.value.toLowerCase();
+      const filtered = state.products.filter(p=> p.title.toLowerCase().includes(q));
+      renderProducts(filtered);
+    },250);
+  });
+  qs('#sortSelect').addEventListener('change',(e)=>{
+    const v = e.target.value;
+    let arr = [...state.products];
+    if(v==='low') arr.sort((a,b)=> a.price - b.price);
+    if(v==='high') arr.sort((a,b)=> b.price - a.price);
+    renderProducts(arr);
+  });
+
+  // REVIEWS
+  state.reviews = [
+    {name:'Rana', avatar:'https://randomuser.me/api/portraits/men/32.jpg', comment:'Product quality was great', rating:5, date:'2025-09-12'},
+    {name:'Tisha', avatar:'https://randomuser.me/api/portraits/women/44.jpg', comment:'Fast delivery and good packing', rating:4, date:'2025-10-05'},
+    {name:'Arif', avatar:'https://randomuser.me/api/portraits/men/12.jpg', comment:'Good value for money', rating:4, date:'2025-10-20'}
+  ];
+  let reviewIndex = 0, reviewTimer;
+  function renderReviews(){
+    const container = qs('#reviewSlides'); container.innerHTML = '';
+    state.reviews.forEach((r,i)=>{
+      const div = document.createElement('div'); div.className = `p-2 transition-opacity duration-500 ${i===reviewIndex? 'opacity-100' : 'opacity-0 hidden'} review-item`;
+      div.innerHTML = `
+        <div class="flex items-start gap-3">
+          <img src="${r.avatar}" alt="${escapeHtml(r.name)}" class="w-12 h-12 rounded-full object-cover" loading="lazy" />
+          <div>
+            <div class="font-semibold">${escapeHtml(r.name)} — <span class="text-yellow-600">${'★'.repeat(r.rating)}</span></div>
+            <div class="text-sm text-gray-600">${escapeHtml(r.comment)}</div>
+            <div class="text-xs text-gray-500">${r.date}</div>
+          </div>
+        </div>`;
+      container.appendChild(div);
+    });
+    showReview(reviewIndex);
+  }
+  function showReview(i){
+    const items = document.querySelectorAll('.review-item');
+    items.forEach((it,idx)=>{
+      it.classList.remove('hidden');
+      it.style.opacity = idx===i ? '1':'0';
+      if(idx!==i) it.classList.add('hidden');
+    });
+  }
+  qs('#prevReview').addEventListener('click', ()=>{
+    reviewIndex = (reviewIndex-1 + state.reviews.length) % state.reviews.length;
+    renderReviews(); resetReviewTimer();
+  });
+  qs('#nextReview').addEventListener('click', ()=>{
+    reviewIndex = (reviewIndex+1) % state.reviews.length;
+    renderReviews(); resetReviewTimer();
+  });
+  function resetReviewTimer(){
+    clearInterval(reviewTimer);
+    reviewTimer = setInterval(()=>{
+      reviewIndex = (reviewIndex+1) % state.reviews.length;
+      renderReviews();
+    }, 6000);
+  }
+  renderReviews(); resetReviewTimer();
+
+  // CONTACT FORM
+  qs('#contactForm').addEventListener('submit',(e)=>{
+    e.preventDefault();
+    const name = qs('#cname').value.trim();
+    const email = qs('#cemail').value.trim();
+    const msg = qs('#cmessage').value.trim();
+    if(!name || !email || !msg) return alert('Please fill all fields');
+    qs('#contactMsg').classList.remove('hidden');
+    setTimeout(()=> qs('#contactMsg').classList.add('hidden'), 3000);
+    qs('#contactForm').reset();
+  });
+
+  // MOBILE MENU & CART DRAWER
+  qs('#mobileMenuBtn').addEventListener('click', ()=> qs('#mobileMenu').classList.toggle('hidden'));
+  qs('#cartToggle').addEventListener('click', ()=> qs('#cartDrawer').classList.toggle('hidden'));
+
+  // BACK TO TOP
+  qs('#backToTop').addEventListener('click',(e)=>{
+    e.preventDefault();
+    window.scrollTo({top:0, behavior:'smooth'});
+  });
+
+  // INIT
+  loadCart();
+  (async ()=>{ await loadProducts(); renderCart(); saveBalance(); setActiveNav(); })();
+  </script>
+</body>
+</html>
